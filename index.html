@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Anniversary</title>
+  <style>
+    /* ───────────────────────── RESET / BASE ───────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-start: #1a0a2e;
+      --bg-end:   #2d0a4e;
+      --gold:     #f5c842;
+      --cream:    #fff8f0;
+      --pink:     #f87ca0;
+      --rose:     #e84375;
+      --lavender: #c9a8e8;
+      --peach:    #ffa07a;
+      --mint:     #7ec8b0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Georgia', serif;
+      background: radial-gradient(ellipse at 50% 0%, #3d1060 0%, var(--bg-start) 60%, #0d0019 100%);
+      color: var(--cream);
+      overflow-x: hidden;
+    }
+
+    /* ─────────────────────────── STARS ────────────────────────────── */
+    #stars {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      overflow: hidden;
+    }
+    .star {
+      position: absolute; border-radius: 50%;
+      background: #fff;
+      animation: twinkle var(--d, 3s) ease-in-out infinite alternate;
+    }
+    @keyframes twinkle { from { opacity: 0.1; transform: scale(0.8); } to { opacity: 0.9; transform: scale(1.2); } }
+
+    /* ───────────────────────── LAYOUT ─────────────────────────────── */
+    #app {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 2rem 1rem 4rem;
+    }
+
+    /* ─────────────────────────── HEADER ───────────────────────────── */
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      animation: fadeDown 1.2s ease both;
+    }
+    header h1 {
+      font-size: clamp(2rem, 6vw, 4rem);
+      color: var(--gold);
+      text-shadow: 0 0 30px rgba(245,200,66,0.6), 0 0 60px rgba(245,200,66,0.3);
+      letter-spacing: 0.12em;
+    }
+    header p.subtitle {
+      margin-top: 0.5rem;
+      font-size: clamp(0.9rem, 2.5vw, 1.2rem);
+      color: var(--lavender);
+      letter-spacing: 0.1em;
+      font-style: italic;
+    }
+    header p.hint {
+      margin-top: 1rem;
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.5);
+      animation: pulse 2.5s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:0.4} 50%{opacity:0.9} }
+    @keyframes fadeDown { from{opacity:0;transform:translateY(-30px)} to{opacity:1;transform:translateY(0)} }
+
+    /* ─────────────────────── FLOWERS GRID ─────────────────────────── */
+    #flowers {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 3rem 4rem;
+      max-width: 1100px; width: 100%;
+    }
+
+    /* ─────────────────────── FLOWER WRAPPER ───────────────────────── */
+    .flower-wrap {
+      display: flex; flex-direction: column; align-items: center; gap: 0.6rem;
+      animation: floatIn 1s ease both;
+    }
+    @keyframes floatIn { from{opacity:0;transform:translateY(40px)} to{opacity:1;transform:translateY(0)} }
+
+    .flower-label {
+      font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+    }
+
+    /* ─────────────────────── SVG FLOWER ───────────────────────────── */
+    .flower-svg {
+      width: 180px; height: 180px;
+      cursor: pointer;
+      filter: drop-shadow(0 0 12px rgba(248,124,160,0.4));
+      transition: filter 0.3s;
+    }
+    .flower-svg:hover { filter: drop-shadow(0 0 22px rgba(248,124,160,0.8)); }
+
+    /* Petals */
+    .petal {
+      transform-origin: 50% 100%;  /* base of petal = flower centre */
+      transition: none;
+      cursor: pointer;
+    }
+    .petal:hover ellipse, .petal:hover path {
+      filter: brightness(1.25);
+    }
+    .petal.peeled {
+      animation: peelOff 0.7s cubic-bezier(0.4,0,0.2,1) forwards;
+    }
+    @keyframes peelOff {
+      0%   { transform: rotate(var(--base-rot)) scaleY(1) scaleX(1); opacity: 1; }
+      30%  { transform: rotate(calc(var(--base-rot) + 20deg)) scaleY(1.1) scaleX(0.7); opacity: 1; }
+      100% { transform: rotate(calc(var(--base-rot) + var(--fall-dir, 90deg))) scaleY(0) scaleX(0); opacity: 0; }
+    }
+
+    /* Centre button */
+    .flower-centre {
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .flower-centre:hover { transform: scale(1.12); }
+    .flower-centre.bloom {
+      animation: bloomPop 0.5s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    }
+    @keyframes bloomPop {
+      0%   { transform: scale(1); }
+      50%  { transform: scale(1.4); }
+      100% { transform: scale(1.1); }
+    }
+
+    /* ─────────────────────── MEMORY CARD ──────────────────────────── */
+    .memory-overlay {
+      position: fixed; inset: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(10,0,30,0.85);
+      backdrop-filter: blur(6px);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.4s;
+    }
+    .memory-overlay.visible {
+      opacity: 1; pointer-events: all;
+    }
+
+    .memory-card {
+      background: linear-gradient(135deg, #2d0a4e 0%, #1a0a2e 100%);
+      border: 1px solid rgba(245,200,66,0.3);
+      border-radius: 1.5rem;
+      padding: 2.5rem 2.5rem;
+      max-width: min(520px, 90vw);
+      width: 100%;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 0 60px rgba(245,200,66,0.15), 0 30px 60px rgba(0,0,0,0.6);
+      transform: scale(0.8) translateY(30px);
+      transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .memory-overlay.visible .memory-card {
+      transform: scale(1) translateY(0);
+    }
+
+    .memory-card .card-icon {
+      font-size: 3rem;
+      margin-bottom: 0.8rem;
+      display: block;
+      animation: iconSpin 0.6s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+    @keyframes iconSpin { from{transform:rotate(-30deg) scale(0)} to{transform:rotate(0) scale(1)} }
+
+    .memory-card h2 {
+      font-size: 1.5rem;
+      color: var(--gold);
+      margin-bottom: 0.5rem;
+    }
+    .memory-card p {
+      font-size: 1.05rem;
+      line-height: 1.7;
+      color: rgba(255,255,255,0.88);
+    }
+    .memory-card .month {
+      display: inline-block;
+      margin-top: 1rem;
+      font-size: 0.78rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--lavender);
+      background: rgba(201,168,232,0.1);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid rgba(201,168,232,0.25);
+    }
+
+    .btn-close {
+      margin-top: 1.5rem;
+      background: none;
+      border: 1px solid rgba(245,200,66,0.4);
+      color: var(--gold);
+      font-size: 0.9rem;
+      padding: 0.5rem 1.5rem;
+      border-radius: 999px;
+      cursor: pointer;
+      letter-spacing: 0.1em;
+      transition: background 0.2s, color 0.2s;
+    }
+    .btn-close:hover { background: var(--gold); color: #1a0a2e; }
+
+    /* ───────────────────── FINAL MESSAGE ──────────────────────────── */
+    #final-message {
+      position: fixed; inset: 0; z-index: 200;
+      display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(ellipse at center, #3d0f6e 0%, #0d0019 100%);
+      opacity: 0; pointer-events: none;
+      transition: opacity 1s;
+    }
+    #final-message.visible { opacity: 1; pointer-events: all; }
+
+    #final-message .inner {
+      text-align: center; padding: 2rem;
+      animation: heartbeat 1.5s ease-in-out infinite;
+    }
+    @keyframes heartbeat {
+      0%,100%{ transform: scale(1); }
+      14%    { transform: scale(1.06); }
+      28%    { transform: scale(0.98); }
+    }
+
+    #final-message h1 {
+      font-size: clamp(2rem, 7vw, 4.5rem);
+      color: var(--gold);
+      text-shadow: 0 0 40px rgba(245,200,66,0.7);
+      margin-bottom: 1rem;
+    }
+    #final-message p {
+      font-size: clamp(1rem, 3vw, 1.5rem);
+      color: rgba(255,255,255,0.9);
+      line-height: 1.8;
+      max-width: 540px;
+    }
+    #final-message .heart { font-size: 5rem; display: block; margin-bottom: 1rem; }
+    .btn-restart {
+      margin-top: 2rem;
+      background: var(--gold);
+      color: #1a0a2e;
+      border: none;
+      padding: 0.7rem 2rem;
+      border-radius: 999px;
+      font-size: 1rem;
+      cursor: pointer;
+      letter-spacing: 0.1em;
+      font-family: inherit;
+      transition: transform 0.2s;
+    }
+    .btn-restart:hover { transform: scale(1.06); }
+
+    /* ───────────────────── CONFETTI CANVAS ────────────────────────── */
+    #confetti-canvas {
+      position: fixed; inset: 0; pointer-events: none; z-index: 150;
+    }
+
+    /* ────────────────────── PETAL COUNT BAR ───────────────────────── */
+    #progress-bar-wrap {
+      position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 0.5rem; align-items: center; z-index: 50;
+      background: rgba(10,0,30,0.7); border-radius: 999px;
+      padding: 0.4rem 1rem; border: 1px solid rgba(255,255,255,0.1);
+    }
+    #progress-bar-wrap span { font-size: 0.78rem; color: rgba(255,255,255,0.5); }
+    .petal-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      transition: background 0.3s, transform 0.3s;
+    }
+    .petal-dot.done { background: var(--gold); transform: scale(1.15); }
+
+    /* ──────────────────── FLOATING PETALS ─────────────────────────── */
+    .float-petal {
+      position: fixed; pointer-events: none; z-index: 10;
+      font-size: 1.2rem;
+      animation: floatDown var(--fd, 3s) ease-in forwards;
+    }
+    @keyframes floatDown {
+      0%   { transform: translateY(0) rotate(0deg); opacity: 0.9; }
+      100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Stars background -->
+<div id="stars"></div>
+
+<!-- Confetti canvas -->
+<canvas id="confetti-canvas"></canvas>
+
+<!-- Memory overlay -->
+<div class="memory-overlay" id="memory-overlay" role="dialog" aria-modal="true">
+  <div class="memory-card">
+    <span class="card-icon" id="card-icon">🌸</span>
+    <h2 id="card-title">Memory</h2>
+    <p  id="card-body">...</p>
+    <span class="month" id="card-month">January</span>
+    <br/>
+    <button class="btn-close" onclick="closeMemory()">Close petal</button>
+  </div>
+</div>
+
+<!-- Final message -->
+<div id="final-message">
+  <div class="inner">
+    <span class="heart">💖</span>
+    <h1>Every petal, a moment.</h1>
+    <p>A whole year of little things that became everything.<br>
+       Thank you for each and every one of them.<br><br>
+       Happy Anniversary — here's to a thousand more petals. 🌸</p>
+    <button class="btn-restart" onclick="restartCard()">Start over ↺</button>
+  </div>
+</div>
+
+<!-- Main app -->
+<div id="app">
+  <header>
+    <h1>Happy Anniversary</h1>
+    <p class="subtitle">A garden of memories</p>
+    <p class="hint">✨ Click a petal to peel back a memory ✨</p>
+  </header>
+
+  <div id="flowers"></div>
+</div>
+
+<!-- Progress dots -->
+<div id="progress-bar-wrap">
+  <span>memories</span>
+  <div id="petal-dots"></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════
+//  DATA — edit these memories to match your real year together
+// ══════════════════════════════════════════════════════════════════
+const MEMORIES = [
+  { month: "February 2025", icon: "💌", title: "Our Anniversary",         body: "One year ago today, everything changed. This whole garden grows from that one perfect moment." },
+  { month: "March 2025",    icon: "🌿", title: "The Long Walk",           body: "That afternoon we got completely lost and didn't even mind. We just kept walking and talking until the city got quiet." },
+  { month: "April 2025",    icon: "☔", title: "Dancing in the Rain",     body: "You grabbed my hand before I could complain about the downpour. Somehow we ended up soaked and laughing harder than ever." },
+  { month: "May 2025",      icon: "🍓", title: "Farmers Market Morning",  body: "Strawberries, fresh bread, and you stealing bites before we even got home. The best breakfast we never cooked." },
+  { month: "June 2025",     icon: "🌅", title: "That Sunrise",            body: "We stayed up too late and watched the night turn gold. Neither of us said much. We didn't need to." },
+  { month: "July 2025",     icon: "🎆", title: "Fireworks on the Roof",   body: "Blankets, leftover takeout, and the whole sky lighting up for us. The best seats in the city." },
+  { month: "August 2025",   icon: "🌊", title: "The Weekend by the Sea",  body: "Salt in your hair and sand everywhere it shouldn't be. Every second was worth it." },
+  { month: "September 2025",icon: "🍂", title: "Autumn Recipe Fails",     body: "Three attempts at apple pie. One barely edible result. The most fun disaster I've ever been part of." },
+  { month: "October 2025",  icon: "🎃", title: "Ridiculous Costumes",     body: "I still can't believe we actually wore those. I'm also so glad we did." },
+  { month: "November 2025", icon: "☕", title: "Cozy Rainy Days",         body: "Blanket, bad TV, your head on my shoulder. No plans and nowhere to be. Perfect." },
+  { month: "December 2025", icon: "🌟", title: "First Holiday Together",  body: "Wrapping paper everywhere, terrible wrapping skills, and a warmth that had nothing to do with the fire." },
+  { month: "January 2026",  icon: "✨", title: "New Year, Same Us",       body: "Midnight, and you were right there. Starting another year together felt like exactly what the world needed." },
+];
+
+// ══════════════════════════════════════════════════════════════════
+//  FLOWER COLOUR THEMES
+// ══════════════════════════════════════════════════════════════════
+const THEMES = [
+  { petals: ["#f87ca0","#e84375","#f9a8c0"], centre: "#fff176", stem: "#5d8a50" },
+  { petals: ["#c9a8e8","#9b59b6","#dbc5f5"], centre: "#ffe082", stem: "#5d8a50" },
+  { petals: ["#ffa07a","#ff6b35","#ffc4a8"], centre: "#fff176", stem: "#5d8a50" },
+  { petals: ["#7ec8b0","#2ecc9a","#a8e6d8"], centre: "#ffe082", stem: "#5d8a50" },
+];
+
+// State
+let peeled = new Set();
+const TOTAL = MEMORIES.length;
+
+// ══════════════════════════════════════════════════════════════════
+//  BUILD STARS
+// ══════════════════════════════════════════════════════════════════
+function buildStars() {
+  const container = document.getElementById('stars');
+  for (let i = 0; i < 130; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + 0.5;
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}%; top:${Math.random()*100}%;
+      --d:${(Math.random()*3+2).toFixed(1)}s;
+      animation-delay:${(Math.random()*4).toFixed(1)}s;
+    `;
+    container.appendChild(s);
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  BUILD PROGRESS DOTS
+// ══════════════════════════════════════════════════════════════════
+function buildDots() {
+  const wrap = document.getElementById('petal-dots');
+  for (let i = 0; i < TOTAL; i++) {
+    const d = document.createElement('div');
+    d.className = 'petal-dot';
+    d.id = `dot-${i}`;
+    wrap.appendChild(d);
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  BUILD SVG FLOWER
+//  Each flower handles 3 memories (petals = 8, but we assign 3
+//  unique memories per flower via indices passed in).
+// ══════════════════════════════════════════════════════════════════
+function buildFlower(memIndices, themeIdx, delayMs) {
+  const theme = THEMES[themeIdx % THEMES.length];
+  const PETAL_COUNT = 8;
+  const R = 80; // petal radial distance from centre
+
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 180 180");
+  svg.setAttribute("class", "flower-svg");
+  svg.setAttribute("aria-label", "Interactive flower");
+
+  // Gradient defs
+  const defs = document.createElementNS(ns, "defs");
+  memIndices.forEach((mi, li) => {
+    const gid = `pg-${mi}`;
+    const grad = document.createElementNS(ns, "radialGradient");
+    grad.setAttribute("id", gid);
+    grad.setAttribute("cx", "50%"); grad.setAttribute("cy", "50%"); grad.setAttribute("r", "50%");
+    const s1 = document.createElementNS(ns, "stop");
+    s1.setAttribute("offset", "0%");
+    s1.setAttribute("stop-color", theme.petals[1]);
+    const s2 = document.createElementNS(ns, "stop");
+    s2.setAttribute("offset", "100%");
+    s2.setAttribute("stop-color", theme.petals[0]);
+    grad.appendChild(s1); grad.appendChild(s2);
+    defs.appendChild(grad);
+  });
+
+  // Centre gradient
+  const cg = document.createElementNS(ns, "radialGradient");
+  cg.setAttribute("id", `cg-${themeIdx}`);
+  cg.setAttribute("cx","50%"); cg.setAttribute("cy","50%"); cg.setAttribute("r","50%");
+  const cs1 = document.createElementNS(ns, "stop");
+  cs1.setAttribute("offset","0%"); cs1.setAttribute("stop-color","#fffde7");
+  const cs2 = document.createElementNS(ns, "stop");
+  cs2.setAttribute("offset","100%"); cs2.setAttribute("stop-color", theme.centre);
+  cg.appendChild(cs1); cg.appendChild(cs2);
+  defs.appendChild(cg);
+  svg.appendChild(defs);
+
+  // Petals
+  // Assign each petal one of the memIndices (spread evenly)
+  for (let i = 0; i < PETAL_COUNT; i++) {
+    const angle = (360 / PETAL_COUNT) * i - 90; // start from top
+    const rad   = (angle * Math.PI) / 180;
+
+    // Centre of petal ellipse
+    const cx = 90 + R * Math.cos(rad);
+    const cy = 90 + R * Math.sin(rad);
+
+    const memIdx = memIndices[i % memIndices.length];
+    const gid = `pg-${memIdx}`;
+
+    const g = document.createElementNS(ns, "g");
+    g.setAttribute("class", "petal");
+    g.setAttribute("data-mem", memIdx);
+    g.style.setProperty("--base-rot", `${angle + 90}deg`);
+    g.style.setProperty("--fall-dir", `${(Math.random() > 0.5 ? 1 : -1) * (60 + Math.random()*60)}deg`);
+    g.style.transformOrigin = "90px 90px";
+
+    // Rotate the petal group so it points outward
+    const innerG = document.createElementNS(ns, "g");
+    innerG.setAttribute("transform", `rotate(${angle + 90}, 90, 90)`);
+
+    const ellipse = document.createElementNS(ns, "ellipse");
+    ellipse.setAttribute("cx", cx.toFixed(2));
+    ellipse.setAttribute("cy", cy.toFixed(2));
+    ellipse.setAttribute("rx", "16");
+    ellipse.setAttribute("ry", "26");
+    ellipse.setAttribute("fill", `url(#${gid})`);
+    ellipse.setAttribute("opacity", "0.92");
+    // Rotate ellipse to point outward
+    ellipse.setAttribute("transform", `rotate(${angle + 90}, ${cx.toFixed(2)}, ${cy.toFixed(2)})`);
+
+    innerG.appendChild(ellipse);
+    g.appendChild(innerG);
+    svg.appendChild(g);
+
+    g.addEventListener('click', (e) => {
+      e.stopPropagation();
+      peelPetal(g, memIdx);
+    });
+  }
+
+  // Stem
+  const stem = document.createElementNS(ns, "line");
+  stem.setAttribute("x1","90"); stem.setAttribute("y1","90");
+  stem.setAttribute("x2","90"); stem.setAttribute("y2","170");
+  stem.setAttribute("stroke", theme.stem);
+  stem.setAttribute("stroke-width","4");
+  stem.setAttribute("stroke-linecap","round");
+  svg.insertBefore(stem, svg.firstChild.nextSibling); // behind petals
+
+  // Centre circle
+  const centreG = document.createElementNS(ns, "g");
+  centreG.setAttribute("class","flower-centre");
+  centreG.style.transformOrigin = "90px 90px";
+
+  const circle = document.createElementNS(ns, "circle");
+  circle.setAttribute("cx","90"); circle.setAttribute("cy","90"); circle.setAttribute("r","22");
+  circle.setAttribute("fill", `url(#cg-${themeIdx})`);
+  circle.setAttribute("stroke", theme.centre); circle.setAttribute("stroke-width","2");
+
+  // Dot pattern on centre
+  const dotPattern = [[-6,-6],[0,-8],[6,-6],[8,0],[6,6],[0,8],[-6,6],[-8,0]];
+  dotPattern.forEach(([dx,dy]) => {
+    const dot = document.createElementNS(ns, "circle");
+    dot.setAttribute("cx", 90+dx); dot.setAttribute("cy", 90+dy); dot.setAttribute("r","2");
+    dot.setAttribute("fill", "rgba(100,60,0,0.35)");
+    centreG.appendChild(dot);
+  });
+
+  centreG.insertBefore(circle, centreG.firstChild);
+  centreG.addEventListener('click', () => onCentreClick(memIndices, themeIdx));
+  svg.appendChild(centreG);
+
+  return svg;
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  RENDER FLOWERS
+// ══════════════════════════════════════════════════════════════════
+function renderFlowers() {
+  const container = document.getElementById('flowers');
+  container.innerHTML = '';
+
+  // Group memories into flowers (3 per flower, 4 flowers = 12)
+  const PER_FLOWER = 3;
+  const NUM_FLOWERS = Math.ceil(TOTAL / PER_FLOWER);
+
+  for (let f = 0; f < NUM_FLOWERS; f++) {
+    const start = f * PER_FLOWER;
+    const indices = [];
+    for (let j = 0; j < PER_FLOWER && start + j < TOTAL; j++) {
+      indices.push(start + j);
+    }
+
+    const wrap = document.createElement('div');
+    wrap.className = 'flower-wrap';
+    wrap.style.animationDelay = `${f * 0.15}s`;
+
+    const svg = buildFlower(indices, f, f * 150);
+    wrap.appendChild(svg);
+
+    const label = document.createElement('div');
+    label.className = 'flower-label';
+    label.textContent = MEMORIES[indices[0]].month.replace(/\s\d{4}/, '');
+    wrap.appendChild(label);
+
+    container.appendChild(wrap);
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  PEEL A PETAL
+// ══════════════════════════════════════════════════════════════════
+function peelPetal(petalEl, memIdx) {
+  if (peeled.has(memIdx) || petalEl.classList.contains('peeled')) return;
+
+  petalEl.classList.add('peeled');
+  spawnFloatingPetal(petalEl);
+
+  setTimeout(() => {
+    petalEl.style.visibility = 'hidden';
+    showMemory(memIdx);
+    markDone(memIdx);
+
+    if (peeled.size === TOTAL) {
+      setTimeout(showFinalMessage, 800);
+    }
+  }, 550);
+}
+
+function onCentreClick(memIndices, themeIdx) {
+  // Click the centre to reveal any unpeeled memory from this flower
+  const unpicked = memIndices.filter(i => !peeled.has(i));
+  if (unpicked.length === 0) return;
+  // Find the first unpeeled petal element
+  const petalEls = document.querySelectorAll(`.petal[data-mem="${unpicked[0]}"]`);
+  if (petalEls.length) {
+    petalEls[0].closest('g.petal') && peelPetal(petalEls[0].closest('g.petal') || petalEls[0], unpicked[0]);
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  SHOW MEMORY CARD
+// ══════════════════════════════════════════════════════════════════
+function showMemory(idx) {
+  const mem = MEMORIES[idx];
+  document.getElementById('card-icon').textContent  = mem.icon;
+  document.getElementById('card-title').textContent = mem.title;
+  document.getElementById('card-body').textContent  = mem.body;
+  document.getElementById('card-month').textContent = mem.month;
+
+  // Restart icon animation
+  const icon = document.getElementById('card-icon');
+  icon.style.animation = 'none';
+  void icon.offsetWidth;
+  icon.style.animation = '';
+
+  document.getElementById('memory-overlay').classList.add('visible');
+}
+
+function closeMemory() {
+  document.getElementById('memory-overlay').classList.remove('visible');
+}
+document.getElementById('memory-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeMemory();
+});
+
+// ══════════════════════════════════════════════════════════════════
+//  MARK DOT DONE
+// ══════════════════════════════════════════════════════════════════
+function markDone(idx) {
+  peeled.add(idx);
+  const dot = document.getElementById(`dot-${idx}`);
+  if (dot) dot.classList.add('done');
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  SPAWN FLOATING PETAL EMOJI
+// ══════════════════════════════════════════════════════════════════
+const PETAL_EMOJIS = ['🌸','🌺','🌷','🌼','💮','🏵️'];
+function spawnFloatingPetal(el) {
+  const rect = el.getBoundingClientRect();
+  for (let i = 0; i < 4; i++) {
+    const fp = document.createElement('div');
+    fp.className = 'float-petal';
+    fp.textContent = PETAL_EMOJIS[Math.floor(Math.random() * PETAL_EMOJIS.length)];
+    fp.style.left = `${rect.left + Math.random() * rect.width + (Math.random()-0.5)*40}px`;
+    fp.style.top  = `${rect.top  + Math.random() * rect.height}px`;
+    fp.style.setProperty('--fd', `${(Math.random()*2+2).toFixed(1)}s`);
+    fp.style.animationDelay = `${(Math.random()*0.3).toFixed(2)}s`;
+    document.body.appendChild(fp);
+    setTimeout(() => fp.remove(), 4500);
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  FINAL MESSAGE + CONFETTI
+// ══════════════════════════════════════════════════════════════════
+function showFinalMessage() {
+  document.getElementById('final-message').classList.add('visible');
+  launchConfetti();
+}
+
+// ────────── simple canvas confetti ──────────
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx    = canvas.getContext('2d');
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const pieces = Array.from({length: 160}, () => ({
+    x: Math.random() * canvas.width,
+    y: -20,
+    w: Math.random() * 10 + 5,
+    h: Math.random() * 14 + 6,
+    color: ['#f5c842','#f87ca0','#c9a8e8','#7ec8b0','#ffa07a','#fff'][Math.floor(Math.random()*6)],
+    rot: Math.random() * 360,
+    vx: (Math.random()-0.5)*3,
+    vy: Math.random()*3+2,
+    vr: (Math.random()-0.5)*6,
+    alpha: 1,
+  }));
+
+  let frame;
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      ctx.save();
+      ctx.globalAlpha = p.alpha;
+      ctx.translate(p.x, p.y);
+      ctx.rotate((p.rot * Math.PI) / 180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      ctx.restore();
+      p.x  += p.vx;
+      p.y  += p.vy;
+      p.rot += p.vr;
+      if (p.y > canvas.height * 0.7) p.alpha -= 0.015;
+    });
+    if (pieces.some(p => p.alpha > 0)) frame = requestAnimationFrame(draw);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  frame = requestAnimationFrame(draw);
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  RESTART
+// ══════════════════════════════════════════════════════════════════
+function restartCard() {
+  peeled.clear();
+  document.getElementById('final-message').classList.remove('visible');
+  document.getElementById('memory-overlay').classList.remove('visible');
+  document.querySelectorAll('.petal-dot').forEach(d => d.classList.remove('done'));
+  renderFlowers();
+}
+
+// ══════════════════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════════════════
+buildStars();
+buildDots();
+renderFlowers();
+</script>
+</body>
+</html>
